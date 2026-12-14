@@ -2,13 +2,17 @@
 pragma solidity ^0.9.0;
 
 interface ILendingPool {
-    error AmountMustBeMoreThanZero();
-    error InsufficientLiquidity();
-    error InsufficientCollateral();
-    error HealthFactorBroken(uint256 healthFactor);
-    error HealthFactorOk();
-    error ExceedsMaxLiquidation();
-    error StaleOraclePrice();
+    
+    error LendingPool_AmountMustBeMoreThanZero();
+    error LendingPool_invalidAddress();
+    error LendingPool_InsufficientLiquidity();
+    error LendingPool_InvalidAmount();
+    error LendingPool_poolDoesNotHaveEnoughCash();
+    error LendingPool_HealthFactorBroken(healthFactor);
+    error LendingPool_HealthFactorOk();
+    error LendingPool_ExceedsMaxLiquidation();
+    error LendingPool_StaleOraclePrice();
+
 
     event LiquiditySupplied(address indexed lender, uint256 amount);
     event LiquidityWithdrawn(address indexed lender, uint256 amount);
@@ -22,6 +26,7 @@ interface ILendingPool {
         uint256 debtCovered,
         uint256 collateralSeized
     );
+
 
     function supplyLiquidity(uint256 amount) external;
 
