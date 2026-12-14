@@ -39,9 +39,9 @@ interface ILendingPool {
 
    function liquidate(address borrower, uint256 debtToCover) external;
 
-   function getHealthFactor(address user) external view returns (uint256);
+   function _getHealthFactor(address user) external view returns (uint256);
 
-   function getCollateralValueInUsd(address user) external view returns (uint256);
+   function _getCollateralValueInUsd(address user) external view returns (uint256);
 
     function getUserAccountData(address user)
         external

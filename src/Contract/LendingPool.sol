@@ -14,6 +14,9 @@ contract LendingPool {
     uint256 public totalLiquiditySupplied;
     uint256 public WETH;
 
+    uint256 private constant LIQUIDATION_THRESHOLD = 0.80e18;
+    uint256 private constant LIQUIDATION_BONUS = 0.05e18;
+    uint256 private constant MAX_CLOSE_FACTOR = 0.50e18;
     uint256 private constant MIN_HEALTH_FACTOR = 1e18;
 
     mapping (address => uint256) private LP;
@@ -33,6 +36,9 @@ contract LendingPool {
     error LendingPool_InvalidAmount();
     error LendingPool_poolDoesNotHaveEnoughCash();
     error LendingPool_HealthFactorBroken(healthFactor);
+    error LendingPool_HealthFactorOk();
+    error LendingPool_ExceedsMaxLiquidation();
+    error LendingPool_StaleOraclePrice();
 
 
     constructor(address weth, address usdc,address wethUsdPriceFeed) {
@@ -133,6 +139,13 @@ contract LendingPool {
         borrow(borrowAmount);
     }
 
+    function liquidate(address borrower, uint256 debtToCover) external{
+        uint256 startingHealthFactor = _getHealthFactor(borrower);
+        if(startingHealthFactor >= 1e18){
+            revert LendingPool_HealthFactorOk();
+        }
+    }
+
     function _revertIfHealthFactorIsBroken(address borrower) internal view {
         if (debtBorrowed[borrower] == 0) return;
 
@@ -146,6 +159,27 @@ contract LendingPool {
         if (debtBorrowed[user] == 0){
             return type(uint256).max;
         }
+        uint256 totaldebt = debtBorrowed[user];
+        uint256 collateralValueInUsd = getCollateralValueInUsd(user);
+        uint256 collateralAdjustedForThreshold = (collateralValueInUsd * LIQUIDATION_THRESHOLD) /PRECISION;
+        uint256 totalDebtInUsd = totalDebt * USDC_DECIMAL_SCALER; // Scale 1e6 USDC to 1e18
+
+        return (collateralAdjustedForThreshold * PRECISION) / totalDebtInUsd;
     }
+
+    function _getCollateralValueInUsd(address user) public view override returns (uint256) {
+        uint256 wethAmount = s_collateralDeposited[user]; 
+        uint256 wethPriceInUsd = _getLatestWethPrice();  
+        return (wethAmount * wethPriceInUsd) / PRECISION;
+    }
+
+    function _getLatestWethPrice() internal view returns (uint256) {
+        (, int256 price, , uint256 updatedAt, ) = wethUsdPriceFeed.latestRoundData();
+        if (price <= 0 || block.timestamp - updatedAt > ORACLE_STALE_TIMEOUT) {
+            revert LendingPool_StaleOraclePrice();
+        }
+        return uint256(price) * ADDITIONAL_FEED_PRECISION;
+    }
+
 
 }
