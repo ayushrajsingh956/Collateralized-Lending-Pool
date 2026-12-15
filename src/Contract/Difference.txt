@@ -1,0 +1,26 @@
+So hey guys,I am writing this TXT file for make the difference between a LendingPool.sol and MyLendingPool.sol files
+So the LendingPool.sol is the correct form of the contract.
+And my LendingPool.sol is a code which I have written with my own
+
+
+So what is the difference between that? I am just giving all the different spots, the difference between these two files
+
+pragma solidity ^0.9.0 doesn’t match an available compiler; this project uses Solidity ^0.8.20.
+ILendingPool was used as a base contract but not imported.
+Custom errors were missing parameter types, such as error LendingPool_HealthFactorBroken(healthFactor);.
+Token names had case mismatches (USDCtoken vs USDCToken), and _safeTransferFrom isn’t the SafeERC20 function to call; use USDCToken.safeTransferFrom(...).
+Some health-factor references used names that weren’t declared, such as totalDebt and s_collateralDeposited.
+liquidate redeclared its debtToCover parameter, and its event needed a name, such as emit Liquidated(...).
+The repay condition was reversed: it allowed amounts greater than the debt instead of rejecting them.
+The liquidation health-factor check was also reversed: it should revert when liquidation doesn’t improve the factor.
+
+So these are the point which AI corrected in my code. You can take care of this before you start creating this project.
+I have learned so many things by creating this project
+There is no difference between with these logics, the codes are same, 
+just little bit of errors were there, not errors, a corrections were there, so just read it and go on with the creation
+
+
+
+******************
+So I have to mention you that the main difference between a LendingPool.sol and MyLendingPool.sol the files is the gas consumption.
+My code MyLendingPool.sol takes little bit more gas than the LendingPool.sol file.
